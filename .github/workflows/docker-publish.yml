@@ -10,6 +10,7 @@ on:
       - 'Dockerfile'
       - 'startup.sh'
       - 'maintenance.sh'
+      - 'prune-avatars.php'
       - 'apache-config.conf'
       - 'custom-php.ini'
       - 'ssmtp.conf.template'
