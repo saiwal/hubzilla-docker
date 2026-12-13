@@ -1,0 +1,8 @@
+# Mounted into the MariaDB container (docker-compose.yml). Keep it 644:
+# MariaDB ignores a world-writable config file.
+[mariadb]
+# New tables are page-compressed; hz-maintenance converts the existing big
+# ones on its first Sunday run. Needs hole-punching on the host filesystem
+# (ext4, xfs, btrfs, zfs) to actually free disk space.
+innodb_compression_default = ON
+innodb_compression_algorithm = zlib

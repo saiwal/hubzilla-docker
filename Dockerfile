@@ -72,6 +72,10 @@ ENV SSMTP_ROOT=${SSMTP_ROOT} \
 # Add Hubzilla cron job
 RUN echo "* * * * * www-data cd /var/www/html; php Zotlabs/Daemon/Master.php Cron > /dev/null 2>&1" >> /etc/crontab
 
+# Log rotation + weekly util/cleanup_* runs and DB space reclaim/compression (see maintenance.sh)
+COPY maintenance.sh /usr/local/bin/hz-maintenance
+RUN echo "30 4 * * * root /usr/local/bin/hz-maintenance > /proc/1/fd/1 2>&1" >> /etc/crontab
+
 # Add startup script
 COPY startup.sh /usr/local/bin/startup.sh
 

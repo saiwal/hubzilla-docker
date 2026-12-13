@@ -66,6 +66,11 @@ add_repos theme "$THEME_REPOS"
 # internal `git pull` fails harmlessly and leaves the pinned checkout intact.
 su www-data -s /bin/bash -c "$WORK_DIR/util/udall"
 
+# Cron jobs don't inherit the container env: hand the DB credentials to hz-maintenance.
+install -m 600 /dev/null /etc/hubzilla-db.env
+printf 'DB_HOST=%q\nDB_USER=%q\nDB_PASS=%q\nDB_NAME=%q\n' \
+    "$HUBZILLA_DB_HOST" "$HUBZILLA_DB_USER" "$HUBZILLA_DB_PASS" "$HUBZILLA_DB_NAME" > /etc/hubzilla-db.env
+
 # Start cron
 service cron start
 

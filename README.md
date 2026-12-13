@@ -127,6 +127,52 @@ and use `nano` or `vim` to edit `.htconfig.php`
 
 You may refer to the [official mariadb instructions](https://mariadb.com/docs/server/server-management/install-and-upgrade-mariadb/installing-mariadb/binary-packages/automated-mariadb-deployment-and-administration/docker-and-mariadb/installing-and-using-mariadb-via-docker) for accessing, configuring and optimizing your database.
 
+## Keeping the database small
+
+Hubzilla expires imported posts on its own, but the files on disk never shrink
+and a few defaults keep more than needed. This image adds `hz-maintenance`
+(`maintenance.sh`, daily at 04:30 UTC, output in `docker logs`):
+
+- rotates Hubzilla's log file (Admin → Logs) once it passes 50 MB, keeping one old copy
+- on Sundays, runs Hubzilla's `util/cleanup_deleted_hublocs` and
+  `util/cleanup_dead_sites`, which remove remote channels and sites that have
+  been gone for over a year and aren't referenced by any connection, post,
+  photo or event (100 of each per week)
+- on Sundays, rebuilds the big tables page-compressed (first run) or optimizes
+  them (later runs), which gives the space freed by expiry back to the disk.
+  Hubzilla's text compresses about 5×. The first run rebuilds `item` once,
+  which takes a while on a large hub.
+
+`db/hubzilla.cnf` turns compression on for new tables. Existing deployments:
+add the `db/hubzilla.cnf` mount and the `logging:` blocks from
+`docker-compose.yml.example` to your `docker-compose.yml`, then `docker compose up -d`.
+
+Recommended settings, applied once (run in the app container):
+
+```
+docker exec -u www-data -w /var/www/html hubzilla_app util/config system cache_expire_days 1
+docker exec -u www-data -w /var/www/html hubzilla_app util/config system expire_delivery_reports 3
+docker exec -u www-data -w /var/www/html hubzilla_app util/config system sys_expire_days 7
+```
+
+- `cache_expire_days` (default 7): fetched remote objects are only reused for
+  10 minutes, so a week of them is dead weight. Everything in `cache` is refetched on demand.
+- `expire_delivery_reports` (default 10): days of per-post delivery reports.
+- `sys_expire_days` (default 30): days the public stream keeps posts. If you
+  don't use the public stream, `util/config system disable_discover_tab 1`
+  also stops importing posts for it.
+- `default_expire_days` (default 30, Admin → Site): days other people's posts
+  stay in your stream. Your own and starred posts are never expired.
+- Keep Hubzilla's log off, or at a low level, in production (Admin → Logs).
+- Hubs from before Hubzilla 7 may still keep photo thumbnails in the database.
+  Check with `util/storageconv stats` and move them to disk once with `util/storageconv fs`.
+
+To see where space goes:
+
+```
+docker exec hubzilla_db mariadb -u root -p"$ROOT_PASSWORD" "$DB_NAME" -e "SELECT table_name, ROUND((data_length+index_length)/1048576) mb, ROUND(data_free/1048576) free_mb FROM information_schema.tables WHERE table_schema=DATABASE() ORDER BY 2 DESC LIMIT 15"
+```
+
 ## Why Docker?
 
 Using Docker for Hubzilla provides several advantages:

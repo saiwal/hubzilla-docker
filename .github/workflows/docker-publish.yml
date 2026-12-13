@@ -9,6 +9,7 @@ on:
     paths: # everything baked into the image
       - 'Dockerfile'
       - 'startup.sh'
+      - 'maintenance.sh'
       - 'apache-config.conf'
       - 'custom-php.ini'
       - 'ssmtp.conf.template'

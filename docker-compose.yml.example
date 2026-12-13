@@ -15,6 +15,12 @@ services:
       - hubzilla
     volumes:
       - ./db_data:/var/lib/mysql
+      - ./db/hubzilla.cnf:/etc/mysql/conf.d/hubzilla.cnf:ro
+    logging: &logging # Docker keeps container logs forever otherwise
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
     restart: always
 
   app:
@@ -59,6 +65,7 @@ services:
       - hubzilla_data:/var/www/html # Do not use bind mount as this will break git clone
     depends_on:
       - db
+    logging: *logging
     restart: always
 
 networks:
