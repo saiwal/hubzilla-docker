@@ -138,6 +138,12 @@ and a few defaults keep more than needed. This image adds `hz-maintenance`
   `util/cleanup_dead_sites`, which remove remote channels and sites that have
   been gone for over a year and aren't referenced by any connection, post,
   photo or event (100 of each per week)
+- on Sundays, runs `hz-prune-avatars`: Hubzilla caches the avatar of every remote
+  account it ever sees and keeps it forever. This removes the avatars of accounts
+  nothing on the hub refers to any more, plus avatar files with no database row.
+  Such an account shows the default avatar until it turns up again, when its own is
+  fetched afresh. On one hub this was 4.8 of 5.6 GB in `store/[data]/[xchan]`.
+  Preview with `docker exec -u www-data -w /var/www/html hubzilla_app hz-prune-avatars dry`.
 - on Sundays, rebuilds the big tables page-compressed (first run) or optimizes
   them (later runs), which gives the space freed by expiry back to the disk.
   Hubzilla's text compresses about 5×. The first run rebuilds `item` once,
@@ -153,11 +159,14 @@ Recommended settings, applied once (run in the app container):
 docker exec -u www-data -w /var/www/html hubzilla_app util/config system cache_expire_days 1
 docker exec -u www-data -w /var/www/html hubzilla_app util/config system expire_delivery_reports 3
 docker exec -u www-data -w /var/www/html hubzilla_app util/config system sys_expire_days 7
+docker exec -u www-data -w /var/www/html hubzilla_app util/config system jpeg_quality 85
 ```
 
 - `cache_expire_days` (default 7): fetched remote objects are only reused for
   10 minutes, so a week of them is dead weight. Everything in `cache` is refetched on demand.
 - `expire_delivery_reports` (default 10): days of per-post delivery reports.
+- `jpeg_quality` (default 100): Hubzilla re-encodes every stored JPEG (thumbnails,
+  cached avatars) at full quality. 85 looks the same at 2-3x smaller. New images only.
 - `sys_expire_days` (default 30): days the public stream keeps posts. If you
   don't use the public stream, `util/config system disable_discover_tab 1`
   also stops importing posts for it.

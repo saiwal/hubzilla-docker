@@ -1,7 +1,8 @@
 #!/bin/bash
 # Daily housekeeping that Hubzilla doesn't do itself (run from /etc/crontab).
 #  - Rotates Hubzilla's log file (system.logfile), which otherwise grows forever.
-#  - Sundays: runs Hubzilla's own cleanup scripts (util/cleanup_*), then gives
+#  - Sundays: runs Hubzilla's own cleanup scripts (util/cleanup_*) and prunes
+#    unused cached avatars (hz-prune-avatars), then gives
 #    the space freed by them and by Hubzilla's expiry back to the disk (InnoDB
 #    never shrinks a table on its own) and page-compresses the big tables.
 
@@ -27,6 +28,9 @@ fi
 # Remote accounts/sites dead for over a year and referenced by nothing (no
 # connection, post, photo or event). 100 per script per run; a backlog drains weekly.
 su www-data -s /bin/bash -c "cd /var/www/html && util/cleanup_deleted_hublocs delete; util/cleanup_dead_sites delete"
+
+# Cached avatars of remote accounts nothing refers to any more (see prune-avatars.php).
+su www-data -s /bin/bash -c "cd /var/www/html && hz-prune-avatars"
 
 for t in $TABLES; do
     opts=$(sql "SELECT LOWER(create_options) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='$t'")
