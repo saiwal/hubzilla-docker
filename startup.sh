@@ -74,8 +74,14 @@ printf 'DB_HOST=%q\nDB_USER=%q\nDB_PASS=%q\nDB_NAME=%q\n' \
 # Start cron
 service cron start
 
-# The live sidecar, restarted if it dies (hz-live exits 0 = nothing to run).
-(while su www-data -s /bin/bash -c hz-live; [ $? -ne 0 ]; do sleep 10; done) &
+# The live sidecar (amd64/arm64 only: no Bun build for arm/v7). Restarted if
+# it dies; with nothing to run yet (no theme ships it) it looks again every
+# 5 minutes, so a theme update needs no container restart.
+if command -v bun >/dev/null; then
+    (while true; do
+        su www-data -s /bin/bash -c hz-live && sleep 300 || sleep 10
+    done) &
+fi
 
 # Start Apache in the foreground
 apache2-foreground

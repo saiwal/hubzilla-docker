@@ -3,10 +3,9 @@
 # Utsukta spa-core theme. Baked in as /usr/local/bin/hz-live and kept running
 # by startup.sh as www-data. Idle until an admin turns it on in Admin → Live.
 cd /var/www/html || exit 1
-command -v bun >/dev/null || { echo "hz-live: no bun on this platform (arm/v7), live layer off" >&2; exit 0; }
 # ponytail: first theme that ships it; every Utsukta theme deploys the same file.
 server=$(ls extend/theme/*/*/spa-live/server.js 2>/dev/null | head -1)
-[ -n "$server" ] || { echo "hz-live: no theme ships spa-live/server.js, live layer off" >&2; exit 0; }
+[ -n "$server" ] || { echo "hz-live: no theme ships spa-live/server.js yet, looking again in 5 minutes" >&2; exit 0; }
 secret=$(php -r 'require "include/cli_startup.php"; cli_startup();
   $s = \Zotlabs\Lib\Config::Get("spa", "live_secret");
   if (!$s) { $s = bin2hex(random_bytes(32)); \Zotlabs\Lib\Config::Set("spa", "live_secret", $s); }

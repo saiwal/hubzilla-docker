@@ -204,7 +204,9 @@ The `solidified` theme family has an optional realtime helper, the *live sidecar
 1. Make sure your front reverse proxy forwards websockets on `/live` (nginx: `proxy_http_version 1.1` plus the `Upgrade`/`Connection` headers; nginx-proxy does this by default, Nginx Proxy Manager has a "Websockets support" switch).
 2. In the hub, Admin → Live → **Use the live sidecar**. The status card shows it running within 30 seconds.
 
-Until it's switched on the hub works exactly as before. Not on arm/v7 (Bun has no build there), and not with a theme repo that doesn't ship `spa-live/server.js`: the log says `hz-live: … live layer off`.
+Until it's switched on the hub works exactly as before. Not on arm/v7 (Bun has no build there). If the theme doesn't ship `spa-live/server.js` yet, the log says so and the container looks again every 5 minutes, so updating the theme is enough.
+
+Admin → Live says it isn't running? `docker compose logs app | grep hz-live` shows what the launcher found; `docker exec hubzilla_app curl -s http://127.0.0.1:7789/health` should answer `{"v":1,…}`.
 
 ## Adjusting for use behind a reverse proxy
 
