@@ -11,6 +11,7 @@ on:
       - 'startup.sh'
       - 'maintenance.sh'
       - 'prune-avatars.php'
+      - 'live-sidecar.sh'
       - 'apache-config.conf'
       - 'custom-php.ini'
       - 'ssmtp.conf.template'

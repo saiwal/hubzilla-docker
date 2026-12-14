@@ -74,6 +74,9 @@ printf 'DB_HOST=%q\nDB_USER=%q\nDB_PASS=%q\nDB_NAME=%q\n' \
 # Start cron
 service cron start
 
+# The live sidecar, restarted if it dies (hz-live exits 0 = nothing to run).
+(while su www-data -s /bin/bash -c hz-live; [ $? -ne 0 ]; do sleep 10; done) &
+
 # Start Apache in the foreground
 apache2-foreground
 

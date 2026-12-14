@@ -18,6 +18,7 @@
 - Continuous Updates: The Docker image is built to allow for easy updates whenever new changes are made to the Hubzilla core or its dependencies or optionally can be pinned to specific version.
 - SMTP Integration: Built-in support for sending emails using [ssmtp](https://wiki.archlinux.org/title/SSMTP), making it easy to configure email notifications for your Hubzilla instance.
 - Ships with the [Utsukta hub themes](https://github.com/saiwal/Utsukta-hub-themes) repo (including `solidified`, the SPA theme), auto updates on first start and subsequent container restarts.
+- Realtime ready (amd64/arm64): the SPA theme's optional live sidecar (instant chat, DMs and notifications, live co-editing) runs inside the container; turn it on in Admin → Live.
 
 ## Getting started
 
@@ -195,6 +196,15 @@ Using Docker for Hubzilla provides several advantages:
 - Using `http://` instead of `https://` in siteurl on initial setup will break federation and discovery. Make sure to use SSL and https.
 - SMTP environment variables are necessary for admin registration. Make sure they are specified in the `.env` files correctly. Use app passwords if necessary for services with TFA(gmail, etc.).
 - Upload size limit is controlled by custom-php.ini, currently set to 20MB. Change if needed to appropriate value.
+
+## Live layer (realtime)
+
+The `solidified` theme family has an optional realtime helper, the *live sidecar*. The image ships [Bun](https://bun.sh) and starts the sidecar with the container (`hz-live`, as www-data; it restarts it if it dies), and Apache passes `/live` to it as a websocket. Nothing else to configure: the secret is created on first start and Admin → Live's defaults match.
+
+1. Make sure your front reverse proxy forwards websockets on `/live` (nginx: `proxy_http_version 1.1` plus the `Upgrade`/`Connection` headers; nginx-proxy does this by default, Nginx Proxy Manager has a "Websockets support" switch).
+2. In the hub, Admin → Live → **Use the live sidecar**. The status card shows it running within 30 seconds.
+
+Until it's switched on the hub works exactly as before. Not on arm/v7 (Bun has no build there), and not with a theme repo that doesn't ship `spa-live/server.js`: the log says `hz-live: … live layer off`.
 
 ## Adjusting for use behind a reverse proxy
 

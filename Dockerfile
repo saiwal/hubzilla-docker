@@ -36,6 +36,14 @@ RUN a2enmod rewrite
 # Enable Apache mod_headers
 RUN a2enmod headers
 
+# The spa-live sidecar: Bun, and Apache's websocket proxy to it (see live-sidecar.sh).
+# Bun has no arm/v7 build; there the hub just runs without the live layer.
+RUN a2enmod proxy proxy_wstunnel \
+    && case "$(dpkg --print-architecture)" in amd64|arm64) \
+         curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash -s bun-v1.4.5 \
+         && rm -rf /root/.bun ;; esac
+COPY live-sidecar.sh /usr/local/bin/hz-live
+
 # Allow root to run git commands in www-data-owned repos (manual util/* runs via docker exec)
 RUN git config --global --add safe.directory '*'
 
