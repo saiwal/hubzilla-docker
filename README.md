@@ -14,11 +14,11 @@
 ## Features:
 
 - Use Docker Compose to set up a fully functional [Hubzilla](https://hubzilla.org/page/info/discover) instance with just a few commands.
-- Multi-arch prebuilt images available for amd64, arm64, arm/v7.
+- Multi-arch prebuilt images available for amd64 and arm64. There is no 32-bit image (arm/v7, i386): Hubzilla's dependencies need a 64-bit PHP and refuse every request on a 32-bit one. On a Raspberry Pi 3 or newer, install a 64-bit OS and use the arm64 image.
 - Continuous Updates: The Docker image is built to allow for easy updates whenever new changes are made to the Hubzilla core or its dependencies or optionally can be pinned to specific version.
 - SMTP Integration: Built-in support for sending emails using [ssmtp](https://wiki.archlinux.org/title/SSMTP), making it easy to configure email notifications for your Hubzilla instance.
 - Ships with the [Utsukta hub themes](https://github.com/saiwal/Utsukta-hub-themes) repo (including `solidified`, the SPA theme), auto updates on first start and subsequent container restarts.
-- Realtime ready (amd64/arm64): the SPA theme's optional live sidecar (instant chat, DMs and notifications, live co-editing) runs inside the container; turn it on in Admin → Live.
+- Realtime ready: the SPA theme's optional live sidecar (instant chat, DMs and notifications, live co-editing) runs inside the container; turn it on in Admin → Live.
 
 ## Getting started
 
@@ -204,7 +204,7 @@ The `solidified` theme family has an optional realtime helper, the *live sidecar
 1. Make sure your front reverse proxy forwards websockets on `/live` (nginx: `proxy_http_version 1.1` plus the `Upgrade`/`Connection` headers; nginx-proxy does this by default, Nginx Proxy Manager has a "Websockets support" switch).
 2. In the hub, Admin → Live → **Use the live sidecar**. The status card shows it running within 30 seconds.
 
-Until it's switched on the hub works exactly as before. Not on arm/v7 (Bun has no build there). If the theme doesn't ship `spa-live/server.js` yet, the log says so and the container looks again every 5 minutes, so updating the theme is enough.
+Until it's switched on the hub works exactly as before. If the theme doesn't ship `spa-live/server.js` yet, the log says so and the container looks again every 5 minutes, so updating the theme is enough.
 
 Admin → Live says it isn't running? `docker compose logs app | grep hz-live` shows what the launcher found; `docker exec hubzilla_app curl -s http://127.0.0.1:7789/health` should answer `{"v":1,…}`.
 
