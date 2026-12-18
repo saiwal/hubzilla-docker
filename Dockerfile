@@ -1,5 +1,5 @@
 # Use an official PHP image as a base
-FROM php:8.4-apache
+FROM php:8.5-apache
 
 # PIE (PECL replacement); a phar so it works on every arch we build
 ADD --chmod=755 https://github.com/php/pie/releases/latest/download/pie.phar /usr/local/bin/pie
